@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oberoi Pokhran Phase 1, Thane — Construction Site Monitoring Display</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
+
+    :root {
+      --blink-duration: 1.05s;
+      --blink-fast: 0.65s;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #060b16;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* 7-Column Elevation Row Grid: Floor | T.Crane | PH-L | PH-R | Curing | Fire | Boom Placer */
+    .elev-grid {
+      display: grid;
+      grid-template-columns: 48px repeat(6, minmax(46px, 1fr));
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Ultra-Bright High-Contrast LED Bulb Base */
+    .led-bulb {
+      display: inline-block;
+      position: relative;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+    }
+
+    /* Strong Blinking LED Animations */
+    @keyframes strongBlinkBlue {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1.16);
+        box-shadow: 0 0 6px #ffffff, 0 0 12px #3b82f6, 0 0 24px #2563eb;
+      }
+      50% {
+        opacity: 0.2;
+        transform: scale(0.86);
+        box-shadow: 0 0 4px #3b82f6;
+      }
+    }
+
+    @keyframes strongBlinkOrange {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1.18);
+        box-shadow: 0 0 6px #ffffff, 0 0 14px #f97316, 0 0 26px #ea580c;
+      }
+      50% {
+        opacity: 0.2;
+        transform: scale(0.86);
+        box-shadow: 0 0 4px #f97316;
+      }
+    }
+
+    @keyframes strongBlinkGreen {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1.16);
+        box-shadow: 0 0 6px #ffffff, 0 0 14px #22c55e, 0 0 26px #16a34a;
+      }
+      50% {
+        opacity: 0.2;
+        transform: scale(0.86);
+        box-shadow: 0 0 4px #22c55e;
+      }
+    }
+
+    @keyframes strongBlinkYellow {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1.16);
+        box-shadow: 0 0 6px #ffffff, 0 0 14px #facc15, 0 0 26px #eab308;
+      }
+      50% {
+        opacity: 0.2;
+        transform: scale(0.86);
+        box-shadow: 0 0 4px #facc15;
+      }
+    }
+
+    @keyframes strongBlinkMagenta {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1.22);
+        box-shadow: 0 0 6px #ffffff, 0 0 14px #ec4899, 0 0 28px #db2777;
+      }
+      50% {
+        opacity: 0.16;
+        transform: scale(0.84);
+        box-shadow: 0 0 4px #ec4899;
+      }
+    }
+
+    @keyframes strongBlinkCyan {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1.16);
+        box-shadow: 0 0 6px #ffffff, 0 0 14px #06b6d4, 0 0 26px #0891b2;
+      }
+      50% {
+        opacity: 0.2;
+        transform: scale(0.86);
+        box-shadow: 0 0 4px #06b6d4;
+      }
+    }
+
+    @keyframes strongBlinkRed {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1.18);
+        box-shadow: 0 0 6px #ffffff, 0 0 14px #ef4444, 0 0 26px #dc2626;
+      }
+      50% {
+        opacity: 0.2;
+        transform: scale(0.86);
+        box-shadow: 0 0 4px #ef4444;
+      }
+    }
+
+    @keyframes strongBlinkPurple {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1.18);
+        box-shadow: 0 0 6px #ffffff, 0 0 14px #a855f7, 0 0 26px #9333ea;
+      }
+      50% {
+        opacity: 0.2;
+        transform: scale(0.86);
+        box-shadow: 0 0 4px #a855f7;
+      }
+    }
+
+    @keyframes strongBlinkWhiteIce {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1.2);
+        box-shadow: 0 0 8px #ffffff, 0 0 16px #e0f2fe, 0 0 28px #38bdf8;
+      }
+      50% {
+        opacity: 0.18;
+        transform: scale(0.85);
+        box-shadow: 0 0 4px #bae6fd;
+      }
+    }
+
+    /* LED Colors + Bright Cores */
+    .led-blue {
+      background: radial-gradient(circle at 35% 35%, #dbeafe 0%, #3b82f6 45%, #1d4ed8 100%);
+      animation: strongBlinkBlue var(--blink-duration) ease-in-out infinite;
+    }
+    .led-orange {
+      background: radial-gradient(circle at 35% 35%, #ffedd5 0%, #f97316 45%, #c2410c 100%);
+      animation: strongBlinkOrange var(--blink-duration) ease-in-out infinite;
+    }
+    .led-green {
+      background: radial-gradient(circle at 35% 35%, #dcfce7 0%, #22c55e 45%, #15803d 100%);
+      animation: strongBlinkGreen var(--blink-duration) ease-in-out infinite;
+    }
+    .led-green-fast {
+      background: radial-gradient(circle at 35% 35%, #dcfce7 0%, #22c55e 45%, #15803d 100%);
+      animation: strongBlinkGreen var(--blink-fast) ease-in-out infinite;
+    }
+    .led-yellow {
+      background: radial-gradient(circle at 35% 35%, #fef9c3 0%, #facc15 45%, #ca8a04 100%);
+      animation: strongBlinkYellow var(--blink-duration) ease-in-out infinite;
+    }
+    .led-magenta {
+      background: radial-gradient(circle at 35% 35%, #fce7f3 0%, #ec4899 45%, #be185d 100%);
+      animation: strongBlinkMagenta var(--blink-fast) ease-in-out infinite;
+    }
+    .led-cyan {
+      background: radial-gradient(circle at 35% 35%, #cffafe 0%, #06b6d4 45%, #0e7490 100%);
+      animation: strongBlinkCyan var(--blink-duration) ease-in-out infinite;
+    }
+    .led-red {
+      background: radial-gradient(circle at 35% 35%, #fee2e2 0%, #ef4444 45%, #b91c1c 100%);
+      animation: strongBlinkRed var(--blink-duration) ease-in-out infinite;
+    }
+    .led-purple {
+      background: radial-gradient(circle at 35% 35%, #f3e8ff 0%, #a855f7 45%, #7e22ce 100%);
+      animation: strongBlinkPurple var(--blink-duration) ease-in-out infinite;
+    }
+    .led-ice {
+      background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e0f2fe 50%, #38bdf8 100%);
+      animation: strongBlinkWhiteIce var(--blink-fast) ease-in-out infinite;
+    }
+
+    .no-blink .led-bulb {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: scale(1.05) !important;
+    }
+
+    .slow-blink {
+      --blink-duration: 2.0s;
+      --blink-fast: 1.3s;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b1222; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Vertical Riser Rails */
+    .crane-mast-rail {
+      background-image: repeating-linear-gradient(0deg, rgba(249, 115, 22, 0.55) 0px, rgba(249, 115, 22, 0.55) 2px, transparent 2px, transparent 6px);
+    }
+    .crane-next-rail {
+      background-image: repeating-linear-gradient(0deg, rgba(34, 197, 94, 0.55) 0px, rgba(34, 197, 94, 0.55) 3px, transparent 3px, transparent 7px);
+    }
+    .hoist-mast-rail {
+      background: linear-gradient(90deg, transparent 41%, rgba(148, 163, 184, 0.28) 41%, rgba(148, 163, 184, 0.28) 59%, transparent 59%);
+    }
+    .curing-riser {
+      background: linear-gradient(90deg, transparent 44%, rgba(6, 182, 212, 0.4) 44%, rgba(6, 182, 212, 0.4) 56%, transparent 56%);
+    }
+    .fire-riser {
+      background: linear-gradient(90deg, transparent 44%, rgba(239, 68, 68, 0.4) 44%, rgba(239, 68, 68, 0.4) 56%, transparent 56%);
+    }
+    .boom-riser {
+      background: linear-gradient(90deg, transparent 42%, rgba(168, 85, 247, 0.45) 42%, rgba(168, 85, 247, 0.45) 58%, transparent 58%);
+    }
+    .boom-next-riser {
+      background-image: repeating-linear-gradient(0deg, rgba(224, 242, 254, 0.5) 0px, rgba(224, 242, 254, 0.5) 3px, transparent 3px, transparent 7px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col select-none">
+
+  <!-- Always-Visible Site Name & Live Clock Header -->
+  <header id="mainHeader" class="border-b border-slate-800/90 bg-slate-950/95 backdrop-blur px-3 sm:px-4 py-2.5 sticky top-0 z-30">
+    <div id="headerInner" class="max-w-3xl mx-auto flex flex-col gap-2.5">
+      <!-- Top Row: Site Identity + Live Clock -->
+      <div class="flex items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-orange-500/20 shrink-0">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18"/>
+              <path d="M6 21V5l14-2"/>
+              <path d="M6 9h10"/>
+              <path d="M16 4v7"/>
+              <rect x="14" y="11" width="4" height="3" rx="0.5"/>
+              <path d="M6 15l4-3"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">
+                OBEROI POKHRAN PHASE 1, THANE
+              </h1>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 shrink-0">
+                <span class="w-2 h-2 rounded-full led-bulb led-green"></span> LIVE
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 font-medium truncate">
+              P&amp;M Site Status &bull; Basement &rarr; LG &rarr; GL &rarr; L1&ndash;L67 (70 Levels)
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Clock & Date -->
+        <div class="flex flex-col items-end pl-2.5 border-l border-slate-800 shrink-0">
+          <span id="liveTime" class="mono text-sm sm:text-base font-extrabold text-amber-300 leading-none">--:--:--</span>
+          <span id="liveDate" class="text-[10px] sm:text-[11px] text-slate-300 font-semibold mt-0.5">---</span>
+        </div>
+      </div>
+
+      <!-- 4-Tower Switcher Bar (Always visible directly below Site Name for both Viewers & Admins) -->
+      <nav id="towerSwitcher" aria-label="Select Tower" class="grid grid-cols-4 gap-1.5 pt-1">
+        <button id="btnTowerA" data-tower="A" type="button" class="tower-tab flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-xl border text-xs font-extrabold transition-all">
+          <span>Tower A</span>
+          <span id="badgeTowerA" title="Current Casting Floor" class="mono text-[9.5px] px-1.5 py-0.5 rounded bg-black/25">L24</span>
+        </button>
+        <button id="btnTowerB" data-tower="B" type="button" class="tower-tab flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-xl border text-xs font-extrabold transition-all">
+          <span>Tower B</span>
+          <span id="badgeTowerB" title="Current Casting Floor" class="mono text-[9.5px] px-1.5 py-0.5 rounded bg-black/25">L32</span>
+        </button>
+        <button id="btnTowerC" data-tower="C" type="button" class="tower-tab flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-xl border text-xs font-extrabold transition-all">
+          <span>Tower C</span>
+          <span id="badgeTowerC" title="Current Casting Floor" class="mono text-[9.5px] px-1.5 py-0.5 rounded bg-black/25">L18</span>
+        </button>
+        <button id="btnTowerD" data-tower="D" type="button" class="tower-tab flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-xl border text-xs font-extrabold transition-all">
+          <span>Tower D</span>
+          <span id="badgeTowerD" title="Current Casting Floor" class="mono text-[9.5px] px-1.5 py-0.5 rounded bg-black/25">L12</span>
+        </button>
+      </nav>
+
+      <!-- Admin Control Strip (Hidden automatically in Viewer / QR Scan Mode) -->
+      <div id="adminToolbar" class="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-slate-800/70">
+        <div class="inline-flex rounded-lg bg-slate-900 border border-slate-800 p-0.5 text-[11px] font-semibold">
+          <button id="btnViewFull" type="button" class="px-2.5 py-1 rounded-md transition-colors">
+            Portrait (Single)
+          </button>
+          <button id="btnViewSplit" type="button" class="px-2.5 py-1 rounded-md transition-colors">
+            TV Split
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="btnBlinkToggle" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[11px] font-semibold text-slate-200 transition-colors">
+            Blink: Normal
+          </button>
+          <button id="btnOpenDrawer" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-bold transition-colors shadow shadow-amber-500/20">
+            Update Floors
+          </button>
+          <button id="btnOpenQr" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 text-[11px] font-bold transition-colors inline-flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+              <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6"/>
+            </svg>
+            QR Code
+          </button>
+          <button id="btnViewerPreview" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-[11px] font-bold transition-colors">
+            Viewer View
+          </button>
+          <button id="btnTvMode" type="button" title="Hide controls for Smart TV display" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-[11px] font-semibold text-slate-300 transition-colors">
+            TV Mode
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating Exit TV Mode Pill -->
+  <button id="btnExitTvMode" type="button" class="hidden fixed top-2 right-2 z-50 px-2.5 py-1 rounded-full bg-slate-900/85 hover:bg-slate-800 border border-slate-700 text-[11px] font-semibold text-slate-300 backdrop-blur">
+    Exit TV Mode
+  </button>
+
+  <!-- Main Workspace Container -->
+  <main id="mainGrid" class="flex-1 p-2.5 sm:p-4 max-w-3xl w-full mx-auto flex flex-col gap-3">
+
+    <!-- Live Data Summary Section -->
+    <aside id="summaryPanel" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+
+      <!-- Tower Crane Status Card -->
+      <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 shadow-xl">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <div class="w-6 h-6 rounded-md bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 21h16M7 21V4l13-1M7 8h10M16 4v6"/>
+              </svg>
+            </div>
+            <h2 class="text-xs font-extrabold text-white tracking-wide uppercase">Tower Crane</h2>
+          </div>
+          <span id="tcHeightBadge" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-orange-500/15 text-orange-300 border border-orange-500/30">
+            --
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5">
+          <div class="rounded-xl bg-blue-500/10 border border-blue-500/35 p-2 text-center">
+            <div class="flex items-center justify-center gap-1 text-[9px] font-bold uppercase text-blue-300">
+              <span class="w-2.5 h-2.5 rounded-full led-bulb led-blue"></span> 1st Beam
+            </div>
+            <div id="kpiTcBeam1" class="mono text-base font-extrabold text-white mt-1">--</div>
+          </div>
+          <div class="rounded-xl bg-orange-500/15 border border-orange-500/45 p-2 text-center">
+            <div class="flex items-center justify-center gap-1 text-[9px] font-bold uppercase text-orange-300">
+              <span class="w-2.5 h-2.5 rounded-full led-bulb led-orange"></span> 2nd (Curr)
+            </div>
+            <div id="kpiTcBeam2" class="mono text-base font-extrabold text-white mt-1">--</div>
+          </div>
+          <div class="rounded-xl bg-emerald-500/10 border border-emerald-500/40 p-2 text-center">
+            <div class="flex items-center justify-center gap-1 text-[9px] font-bold uppercase text-emerald-300">
+              <span class="w-2.5 h-2.5 rounded-full led-bulb led-green-fast"></span> Next Jump
+            </div>
+            <div id="kpiTcNext" class="mono text-base font-extrabold text-emerald-300 mt-1">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Static Boom Placer Status Card (Replaced Power DB) -->
+      <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 shadow-xl">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <div class="w-6 h-6 rounded-md bg-purple-500/15 border border-purple-500/35 flex items-center justify-center text-purple-300 font-extrabold text-[10px] mono">
+              BP
+            </div>
+            <h2 class="text-xs font-extrabold text-white tracking-wide uppercase">Static Boom Placer</h2>
+          </div>
+          <span id="bpStatusBadge" class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/15 text-purple-200 border border-purple-500/35">
+            --
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div class="rounded-xl bg-purple-500/15 border border-purple-500/40 p-2 text-center">
+            <div class="flex items-center justify-center gap-1.5 text-[9.5px] font-bold uppercase text-purple-200">
+              <span class="w-2.5 h-2.5 rounded-full led-bulb led-purple"></span> Current Floor
+            </div>
+            <div id="kpiBpCurrent" class="mono text-lg font-extrabold text-white mt-1">--</div>
+          </div>
+          <div class="rounded-xl bg-sky-400/10 border border-sky-300/40 p-2 text-center">
+            <div class="flex items-center justify-center gap-1.5 text-[9.5px] font-bold uppercase text-sky-100">
+              <span class="w-2.5 h-2.5 rounded-full led-bulb led-ice"></span> Next Jumping
+            </div>
+            <div id="kpiBpNext" class="mono text-lg font-extrabold text-sky-100 mt-1">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Passenger Hoists PH-L & PH-R Card -->
+      <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 shadow-xl space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-extrabold text-white tracking-wide uppercase">Passenger Hoists (PH-L &amp; PH-R)</h2>
+          <span class="inline-flex items-center gap-1.5 text-[10px] font-bold text-emerald-400">
+            <span class="w-2 h-2 rounded-full led-bulb led-green"></span> ACTIVE
+          </span>
+        </div>
+
+        <!-- PH-L -->
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-emerald-300 mono">PH-L (Left)</span>
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-pink-300 mono">
+              <span class="w-2 h-2 rounded-full led-bulb led-magenta"></span> Next Tie: <strong id="kpiPhlNextTie" class="text-pink-200">--</strong>
+            </span>
+          </div>
+          <div class="flex items-start justify-between gap-2 text-[10px]">
+            <span class="text-emerald-300 font-semibold shrink-0">Landing:</span>
+            <div id="kpiPhlLanding" class="mono font-bold text-emerald-300 flex flex-wrap justify-end gap-1">--</div>
+          </div>
+          <div class="flex items-start justify-between gap-2 text-[10px]">
+            <span class="text-yellow-300 font-semibold shrink-0">Mast Tie:</span>
+            <div id="kpiPhlTie" class="mono font-bold text-yellow-300 flex flex-wrap justify-end gap-1">--</div>
+          </div>
+        </div>
+
+        <!-- PH-R -->
+        <div class="rounded-xl bg-slate-900/80 border border-slate-800 p-2 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-amber-300 mono">PH-R (Right)</span>
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold text-pink-300 mono">
+              <span class="w-2 h-2 rounded-full led-bulb led-magenta"></span> Next Tie: <strong id="kpiPhrNextTie" class="text-pink-200">--</strong>
+            </span>
+          </div>
+          <div class="flex items-start justify-between gap-2 text-[10px]">
+            <span class="text-emerald-300 font-semibold shrink-0">Landing:</span>
+            <div id="kpiPhrLanding" class="mono font-bold text-emerald-300 flex flex-wrap justify-end gap-1">--</div>
+          </div>
+          <div class="flex items-start justify-between gap-2 text-[10px]">
+            <span class="text-yellow-300 font-semibold shrink-0">Mast Tie:</span>
+            <div id="kpiPhrTie" class="mono font-bold text-yellow-300 flex flex-wrap justify-end gap-1">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Curing Line & Fire Hose Reel Card -->
+      <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 shadow-xl space-y-2">
+        <h2 class="text-xs font-extrabold text-white tracking-wide uppercase">Urinal &amp; Fire Hose Position</h2>
+
+        <div class="rounded-xl bg-cyan-500/10 border border-cyan-500/35 p-2">
+          <div class="flex items-center justify-between mb-1">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-cyan-300">
+              <span class="w-2.5 h-2.5 rounded-full led-bulb led-cyan"></span> Urinal Position
+            </span>
+            <span id="kpiCuringCount" class="mono text-[10px] font-bold text-cyan-200">0 Floors</span>
+          </div>
+          <div id="kpiCuringFloors" class="mono text-[10px] font-bold flex flex-wrap gap-1">--</div>
+        </div>
+
+        <div class="rounded-xl bg-red-500/10 border border-red-500/35 p-2">
+          <div class="flex items-center justify-between mb-1">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-red-300">
+              <span class="w-2.5 h-2.5 rounded-full led-bulb led-red"></span> Fire Hose Position
+            </span>
+            <span id="kpiFireCount" class="mono text-[10px] font-bold text-red-200">0 Floors</span>
+          </div>
+          <div id="kpiFireFloors" class="mono text-[10px] font-bold flex flex-wrap gap-1">--</div>
+        </div>
+      </div>
+
+      <!-- Selected Level Inspector -->
+      <div id="inspectorCard" class="sm:col-span-2 bg-slate-900/75 border border-slate-800 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Selected Level:</span>
+          <span id="inspectFloorBadge" class="mono text-xs font-bold px-2 py-0.5 rounded bg-slate-800 text-amber-300">L24</span>
+        </div>
+        <p id="inspectFloorDetail" class="text-[11px] text-slate-300 leading-snug">
+          Tap or hover any level from <strong class="text-white">Basement</strong> to <strong class="text-white">L67</strong> to inspect details.
+        </p>
+      </div>
+
+      <!-- Compact On-Screen Scan QR Card (Hidden in Viewer/Scan Mode) -->
+      <div id="sidebarQrCard" class="sm:col-span-2 bg-slate-950/95 border border-indigo-500/35 rounded-2xl p-3 shadow-xl flex items-center gap-3">
+        <div id="sidebarQrBox" class="w-[70px] h-[70px] bg-white p-1.5 rounded-lg shrink-0 flex items-center justify-center overflow-hidden"></div>
+        <div class="min-w-0 flex-1">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300">Scan for Live Portrait Display</div>
+          <p class="text-[11px] text-slate-400 leading-snug mt-0.5">
+            Place this QR code anywhere on site — scanning opens the clean live portrait view directly.
+          </p>
+          <button id="btnSidebarQrPoster" type="button" class="mt-1 text-[10px] font-bold text-amber-300 hover:text-amber-200 underline underline-offset-2">
+            Set Live Link / Download Printable Poster &rarr;
+          </button>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Main Elevation Board (Whole 70-Floor Single Portrait Stack by Default) -->
+    <section id="elevationPanel" class="bg-slate-950/90 border border-slate-800/90 rounded-2xl p-2.5 sm:p-3.5 shadow-2xl">
+
+      <!-- Prominent Light Key Header Above Table -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pb-3 mb-3 border-b border-slate-800/90 text-[10.5px] font-bold">
+        <!-- Tower Crane Light Legend -->
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
+          <span class="text-orange-400 uppercase tracking-wider text-[10px] font-extrabold">Tower Crane:</span>
+          <span class="inline-flex items-center gap-1.5 text-blue-200">
+            <span class="w-3 h-3 rounded-full led-bulb led-blue"></span> 1st Beam Position
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-orange-200">
+            <span class="w-3 h-3 rounded-full led-bulb led-orange"></span> 2nd Beam (Current)
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-emerald-200">
+            <span class="w-3 h-3 rounded-full led-bulb led-green-fast"></span> Next Jumping
+          </span>
+        </div>
+
+        <!-- Passenger Hoists (PH-L & PH-R) Light Legend -->
+        <div class="rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
+          <span class="text-emerald-400 uppercase tracking-wider text-[10px] font-extrabold">PH-L / PH-R:</span>
+          <span class="inline-flex items-center gap-1.5 text-emerald-200">
+            <span class="w-3 h-3 rounded-full led-bulb led-green"></span> Landing
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-yellow-200">
+            <span class="w-3 h-3 rounded-[3px] led-bulb led-yellow"></span> Mast Tie Support
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-pink-200">
+            <span class="w-3 h-3 rounded-full led-bulb led-magenta"></span> Next Mast Tie
+          </span>
+        </div>
+
+        <!-- Curing, Fire & Boom Placer Light Legend -->
+        <div class="sm:col-span-2 rounded-xl bg-slate-900/90 border border-slate-800 px-3 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span class="inline-flex items-center gap-1.5 text-cyan-200">
+              <span class="w-3 h-3 rounded-full led-bulb led-cyan"></span> Urinal Position
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-red-200">
+              <span class="w-3 h-3 rounded-full led-bulb led-red"></span> Fire Hose Position
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1">
+            <span class="text-purple-400 uppercase tracking-wider text-[10px] font-extrabold">Boom Placer:</span>
+            <span class="inline-flex items-center gap-1.5 text-purple-200">
+              <span class="w-3 h-3 rounded-full led-bulb led-purple"></span> Current Floor
+            </span>
+            <span class="inline-flex items-center gap-1.5 text-sky-100">
+              <span class="w-3 h-3 rounded-full led-bulb led-ice"></span> Next Jumping
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Elevation Container -->
+      <div id="elevationContainer" class="w-full overflow-x-auto"></div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Footer for Viewer Mode -->
+  <footer id="viewerFooter" class="hidden py-3 px-4 text-center border-t border-slate-900 bg-slate-950/80">
+    <div class="max-w-3xl mx-auto flex items-center justify-between text-[11px] text-slate-500">
+      <span>Oberoi Pokhran Phase 1, Thane &bull; Live Site Display</span>
+      <button id="btnUnlockEdit" type="button" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-400 hover:text-slate-200 font-semibold transition-colors">
+        Admin Controls
+      </button>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Configuration Drawer -->
+  <div id="drawerBackdrop" class="hidden fixed inset-0 bg-black/65 backdrop-blur-sm z-40"></div>
+  <aside id="configDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-slate-950 border-l border-slate-800 z-50 transform translate-x-full transition-transform duration-200 flex flex-col shadow-2xl">
+    <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+      <div>
+        <h3 id="drawerTowerTitle" class="text-base font-extrabold text-white">Update Equipment — Tower A</h3>
+        <p class="text-xs text-slate-400">Valid levels: Basement, LG, GL, L1 through L67</p>
+      </div>
+      <button id="btnCloseDrawer" type="button" class="w-8 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 flex items-center justify-center font-bold">
+        &times;
+      </button>
+    </div>
+
+    <form id="configForm" class="flex-1 overflow-y-auto p-5 space-y-5 text-sm">
+      <!-- Current Casting Floor Section -->
+      <div class="space-y-2 pb-4 border-b border-slate-800">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Slab Progress (Shown on Tower Tab)</h4>
+        <div>
+          <label for="inputCastingFloor" class="block text-[11px] font-semibold text-amber-200 mb-1">Current Casting Floor</label>
+          <select id="inputCastingFloor" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white mono focus:border-amber-400 focus:outline-none"></select>
+        </div>
+      </div>
+
+      <!-- Tower Crane Section -->
+      <div class="space-y-2.5 pb-4 border-b border-slate-800">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-orange-400">Tower Crane (Blinking Lights)</h4>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="inputTcBeam1" class="block text-[11px] font-semibold text-blue-300 mb-1">1st Beam</label>
+            <select id="inputTcBeam1" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-xs text-white mono focus:border-blue-400 focus:outline-none"></select>
+          </div>
+          <div>
+            <label for="inputTcBeam2" class="block text-[11px] font-semibold text-orange-300 mb-1">2nd (Curr)</label>
+            <select id="inputTcBeam2" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-xs text-white mono focus:border-orange-400 focus:outline-none"></select>
+          </div>
+          <div>
+            <label for="inputTcNext" class="block text-[11px] font-semibold text-emerald-300 mb-1">Next Jump</label>
+            <select id="inputTcNext" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2 py-1.5 text-xs text-white mono focus:border-emerald-400 focus:outline-none"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Passenger Hoist Left (PH-L) Section -->
+      <div class="space-y-2.5 pb-4 border-b border-slate-800">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Passenger Hoist Left (PH-L)</h4>
+        <div>
+          <label for="inputPhlLanding" class="block text-[11px] font-semibold text-emerald-300 mb-1">
+            Landing Position(s) — Green Circle <span class="text-slate-500 font-normal">(comma separated)</span>
+          </label>
+          <input id="inputPhlLanding" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white mono focus:border-emerald-400 focus:outline-none" />
+        </div>
+        <div>
+          <label for="inputPhlTie" class="block text-[11px] font-semibold text-yellow-300 mb-1">
+            Mast Tie Support Position(s) — Yellow Square
+          </label>
+          <input id="inputPhlTie" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white mono focus:border-yellow-400 focus:outline-none" />
+        </div>
+        <div>
+          <label for="inputPhlNextTie" class="block text-[11px] font-semibold text-pink-300 mb-1">
+            Next Mast Tie Support — Magenta Beacon
+          </label>
+          <select id="inputPhlNextTie" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white mono focus:border-pink-400 focus:outline-none"></select>
+        </div>
+      </div>
+
+      <!-- Passenger Hoist Right (PH-R) Section -->
+      <div class="space-y-2.5 pb-4 border-b border-slate-800">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Passenger Hoist Right (PH-R)</h4>
+        <div>
+          <label for="inputPhrLanding" class="block text-[11px] font-semibold text-emerald-300 mb-1">
+            Landing Position(s) — Green Circle
+          </label>
+          <input id="inputPhrLanding" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white mono focus:border-emerald-400 focus:outline-none" />
+        </div>
+        <div>
+          <label for="inputPhrTie" class="block text-[11px] font-semibold text-yellow-300 mb-1">
+            Mast Tie Support Position(s) — Yellow Square
+          </label>
+          <input id="inputPhrTie" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white mono focus:border-yellow-400 focus:outline-none" />
+        </div>
+        <div>
+          <label for="inputPhrNextTie" class="block text-[11px] font-semibold text-pink-300 mb-1">
+            Next Mast Tie Support — Magenta Beacon
+          </label>
+          <select id="inputPhrNextTie" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white mono focus:border-pink-400 focus:outline-none"></select>
+        </div>
+      </div>
+
+      <!-- Curing Line & Fire Hose Reel Section -->
+      <div class="space-y-2.5 pb-4 border-b border-slate-800">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">Urinal &amp; Fire Hose Position</h4>
+        <div>
+          <label for="inputCuringFloors" class="block text-[11px] font-semibold text-cyan-300 mb-1">
+            Urinal Position Floor(s)
+          </label>
+          <input id="inputCuringFloors" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white mono focus:border-cyan-400 focus:outline-none" />
+        </div>
+        <div>
+          <label for="inputFireFloors" class="block text-[11px] font-semibold text-red-300 mb-1">
+            Fire Hose Position Floor(s)
+          </label>
+          <input id="inputFireFloors" type="text" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white mono focus:border-red-400 focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- Static Boom Placer Section -->
+      <div class="space-y-2.5">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-purple-400">Static Boom Placer</h4>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="inputBpCurrent" class="block text-[11px] font-semibold text-purple-300 mb-1">Current Floor</label>
+            <select id="inputBpCurrent" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white mono focus:border-purple-400 focus:outline-none"></select>
+          </div>
+          <div>
+            <label for="inputBpNext" class="block text-[11px] font-semibold text-sky-200 mb-1">Next Jumping Floor</label>
+            <select id="inputBpNext" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white mono focus:border-sky-300 focus:outline-none"></select>
+          </div>
+        </div>
+      </div>
+
+      <div id="formFeedback" class="hidden rounded-lg px-3 py-2 text-xs font-semibold"></div>
+    </form>
+
+    <div class="p-4 border-t border-slate-800 flex items-center justify-between gap-2 bg-slate-950">
+      <button id="btnResetDefaults" type="button" class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300">
+        Reset Tower
+      </button>
+      <button id="btnSaveConfig" type="button" class="flex-1 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold tracking-wide uppercase">
+        Apply to Display
+      </button>
+    </div>
+  </aside>
+
+  <!-- QR Code & Printable Poster Modal -->
+  <div id="qrModalBackdrop" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-950 border border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Site Display QR Code &amp; Poster</h3>
+          <p class="text-xs text-slate-400">Print and place anywhere on site for instant mobile access</p>
+        </div>
+        <button id="btnCloseQr" type="button" class="w-8 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 flex items-center justify-center font-bold">
+          &times;
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div class="flex flex-col items-center bg-slate-900/70 border border-slate-800 rounded-xl p-4">
+          <div id="modalQrBox" class="bg-white p-3 rounded-xl shadow-lg"></div>
+          <div class="mt-3 text-center">
+            <div class="text-xs font-extrabold text-white tracking-wide">OBEROI POKHRAN PHASE 1, THANE</div>
+            <div id="qrTargetUrlPreview" class="mono text-[10px] text-indigo-300 break-all mt-1 max-w-sm"></div>
+          </div>
+        </div>
+
+        <div>
+          <label for="inputQrBaseUrl" class="block text-xs font-bold text-slate-200 mb-1">
+            Hosted Display URL <span class="text-slate-400 font-normal">(e.g. your Netlify Drop / GitHub Pages link)</span>
+          </label>
+          <input id="inputQrBaseUrl" type="url" placeholder="https://oberoi-pokhran-display.netlify.app" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white mono focus:border-indigo-400 focus:outline-none" />
+          <p class="text-[11px] text-slate-400 mt-1">
+            Upload this HTML file (renamed to <span class="mono text-slate-300">index.html</span>) to Netlify Drop or your web host, then paste the live link above.
+          </p>
+        </div>
+
+        <div class="space-y-2 rounded-xl bg-slate-900/60 border border-slate-800 p-3 text-xs">
+          <label class="flex items-center gap-2.5 cursor-pointer text-slate-200">
+            <input id="chkQrReadOnly" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-indigo-500" />
+            <span>Open in <strong>Clean Portrait Viewer Mode</strong> (<span class="mono text-indigo-300">?mode=scan</span>)</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer text-slate-200">
+            <input id="chkQrPinTower" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-indigo-500" />
+            <span>Open directly on <strong id="qrPinTowerLabel">Tower A</strong> (<span class="mono text-indigo-300">?tower=A</span>)</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer text-slate-200">
+            <input id="chkQrIncludeState" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-indigo-500" />
+            <span>Embed current floor setup inside QR link (works offline/without sheet)</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer text-slate-200">
+            <input id="chkShowSidebarQr" type="checkbox" class="rounded bg-slate-800 border-slate-600 text-indigo-500" />
+            <span>Show compact QR badge in Admin view</span>
+          </label>
+        </div>
+
+        <div id="qrToast" class="hidden rounded-lg px-3 py-2 text-xs font-semibold bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-center"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <button id="btnCopyQrLink" type="button" class="px-3 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 transition-colors">
+            Copy Direct Link
+          </button>
+          <button id="btnDownloadQrPoster" type="button" class="px-3 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold uppercase tracking-wide transition-colors">
+            Download QR Poster (PNG)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Ordered 70-floor elevation list: Basement, LG, GL, L1 .. L67
+      const FLOORS = ['Basement', 'LG', 'GL'];
+      for (let i = 1; i <= 67; i++) {
+        FLOORS.push('L' + i);
+      }
+
+      const FLOOR_INDEX = {};
+      FLOORS.forEach((name, idx) => {
+        FLOOR_INDEX[name.toUpperCase()] = idx;
+      });
+
+      const STORAGE_KEY = 'oberoi_pokhran_4towers_v2';
+      const TOWER_KEYS = ['A', 'B', 'C', 'D'];
+
+      const DEFAULT_TOWERS = {
+        A: {
+          castingFloor: 'L28',
+          towerCrane: { beam1: 'L18', beam2: 'L24', nextJump: 'L30' },
+          phl: {
+            landings: ['GL', 'L4', 'L8', 'L12', 'L16', 'L20', 'L24'],
+            mastTies: ['L3', 'L9', 'L15', 'L21'],
+            nextMastTie: 'L27'
+          },
+          phr: {
+            landings: ['GL', 'L5', 'L10', 'L15', 'L20', 'L25'],
+            mastTies: ['L4', 'L10', 'L16', 'L22'],
+            nextMastTie: 'L28'
+          },
+          curingLine: ['GL', 'L3', 'L6', 'L9', 'L12', 'L15', 'L18', 'L21'],
+          fireReel: ['Basement', 'LG', 'GL', 'L2', 'L5', 'L8', 'L11', 'L14', 'L17', 'L20'],
+          boomPlacer: { current: 'L22', nextJump: 'L26' }
+        },
+        B: {
+          castingFloor: 'L36',
+          towerCrane: { beam1: 'L26', beam2: 'L32', nextJump: 'L38' },
+          phl: {
+            landings: ['GL', 'L5', 'L10', 'L15', 'L20', 'L25', 'L30'],
+            mastTies: ['L3', 'L9', 'L15', 'L21', 'L27'],
+            nextMastTie: 'L33'
+          },
+          phr: {
+            landings: ['GL', 'L4', 'L8', 'L12', 'L16', 'L20', 'L24', 'L28', 'L32'],
+            mastTies: ['L5', 'L11', 'L17', 'L23', 'L29'],
+            nextMastTie: 'L35'
+          },
+          curingLine: ['GL', 'L4', 'L8', 'L12', 'L16', 'L20', 'L24', 'L28'],
+          fireReel: ['Basement', 'LG', 'GL', 'L3', 'L7', 'L11', 'L15', 'L19', 'L23', 'L27'],
+          boomPlacer: { current: 'L30', nextJump: 'L34' }
+        },
+        C: {
+          castingFloor: 'L21',
+          towerCrane: { beam1: 'L12', beam2: 'L18', nextJump: 'L24' },
+          phl: {
+            landings: ['GL', 'L4', 'L8', 'L12', 'L16'],
+            mastTies: ['L3', 'L9', 'L15'],
+            nextMastTie: 'L19'
+          },
+          phr: {
+            landings: ['GL', 'L3', 'L6', 'L9', 'L12', 'L15', 'L18'],
+            mastTies: ['L4', 'L10', 'L16'],
+            nextMastTie: 'L21'
+          },
+          curingLine: ['GL', 'L3', 'L6', 'L9', 'L12', 'L15'],
+          fireReel: ['Basement', 'LG', 'GL', 'L2', 'L6', 'L10', 'L14'],
+          boomPlacer: { current: 'L16', nextJump: 'L20' }
+        },
+        D: {
+          castingFloor: 'L15',
+          towerCrane: { beam1: 'L6', beam2: 'L12', nextJump: 'L18' },
+          phl: {
+            landings: ['GL', 'L3', 'L6', 'L9', 'L10'],
+            mastTies: ['L2', 'L7'],
+            nextMastTie: 'L13'
+          },
+          phr: {
+            landings: ['GL', 'L4', 'L8', 'L12'],
+            mastTies: ['L3', 'L9'],
+            nextMastTie: 'L15'
+          },
+          curingLine: ['GL', 'L3', 'L6', 'L9'],
+          fireReel: ['Basement', 'LG', 'GL', 'L2', 'L5', 'L8'],
+          boomPlacer: { current: 'L10', nextJump: 'L14' }
+        }
+      };
+
+      const DEFAULT_STATE = {
+        activeTower: 'A',
+        viewMode: 'full', // 'full' (Single Portrait) | 'split' (TV Split)
+        blinkMode: 'normal', // 'normal' | 'slow' | 'off'
+        tvMode: false,
+        towers: DEFAULT_TOWERS,
+        qr: {
+          baseUrl: 'https://oberoi-pokhran-display.netlify.app',
+          readOnlyLink: true,
+          pinTower: false,
+          includeState: false,
+          showSidebarQr: true
+        }
+      };
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return clone(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          const merged = clone(DEFAULT_STATE);
+          const towers = clone(DEFAULT_TOWERS);
+          if (parsed.towers) {
+            TOWER_KEYS.forEach(k => {
+              if (parsed.towers[k]) {
+                towers[k] = {
+                  ...towers[k],
+                  ...parsed.towers[k],
+                  towerCrane: { ...towers[k].towerCrane, ...(parsed.towers[k].towerCrane || {}) },
+                  phl: { ...towers[k].phl, ...(parsed.towers[k].phl || {}) },
+                  phr: { ...towers[k].phr, ...(parsed.towers[k].phr || {}) },
+                  boomPlacer: { ...towers[k].boomPlacer, ...(parsed.towers[k].boomPlacer || {}) }
+                };
+              }
+            });
+          }
+          return {
+            ...merged,
+            ...parsed,
+            activeTower: TOWER_KEYS.includes(parsed.activeTower) ? parsed.activeTower : 'A',
+            towers,
+            qr: { ...merged.qr, ...(parsed.qr || {}) }
+          };
+        } catch (e) {
+          return clone(DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let state = loadState();
+
+      function getCurrentTower() {
+        return state.towers[state.activeTower] || state.towers.A;
+      }
+
+      function normalizeFloorToken(token) {
+        const clean = String(token || '').trim().toUpperCase();
+        if (!clean) return null;
+        if (clean === 'B' || clean === 'BASEMENT' || clean === 'B1' || clean === 'BSMT') return 'Basement';
+        if (clean === 'LG') return 'LG';
+        if (clean === 'GL' || clean === 'G' || clean === 'GROUND') return 'GL';
+        if (/^L\d+$/.test(clean) && FLOOR_INDEX[clean] !== undefined) return clean;
+        if (/^\d+$/.test(clean) && FLOOR_INDEX['L' + clean] !== undefined) return 'L' + clean;
+        return null;
+      }
+
+      function parseFloorList(str) {
+        const tokens = String(str || '').split(/[,;\s]+/).filter(Boolean);
+        const result = [];
+        const invalid = [];
+        tokens.forEach(t => {
+          const norm = normalizeFloorToken(t);
+          if (norm) {
+            if (!result.includes(norm)) result.push(norm);
+          } else {
+            invalid.push(t);
+          }
+        });
+        result.sort((a, b) => FLOOR_INDEX[a.toUpperCase()] - FLOOR_INDEX[b.toUpperCase()]);
+        return { result, invalid };
+      }
+
+      function getFloorIdx(name) {
+        if (!name) return -1;
+        const idx = FLOOR_INDEX[name.toUpperCase()];
+        return idx === undefined ? -1 : idx;
+      }
+
+      function getMaxIdx(list) {
+        return Math.max(-1, ...list.map(getFloorIdx));
+      }
+
+      function getFloorStatus(floorName) {
+        const tw = getCurrentTower();
+        const idx = getFloorIdx(floorName);
+        const tcB1 = getFloorIdx(tw.towerCrane.beam1);
+        const tcB2 = getFloorIdx(tw.towerCrane.beam2);
+        const tcNext = getFloorIdx(tw.towerCrane.nextJump);
+
+        let tcType = null;
+        if (idx === tcNext) tcType = 'next';
+        else if (idx === tcB2) tcType = 'beam2';
+        else if (idx === tcB1) tcType = 'beam1';
+
+        const tcMast = idx <= tcB2;
+        const tcNextLine = idx > tcB2 && idx <= tcNext;
+
+        const phlMax = getMaxIdx([...tw.phl.landings, ...tw.phl.mastTies, tw.phl.nextMastTie]);
+        const phrMax = getMaxIdx([...tw.phr.landings, ...tw.phr.mastTies, tw.phr.nextMastTie]);
+        const curingMax = getMaxIdx(tw.curingLine);
+        const fireMax = getMaxIdx(tw.fireReel);
+
+        const bpCurrIdx = getFloorIdx(tw.boomPlacer.current);
+        const bpNextIdx = getFloorIdx(tw.boomPlacer.nextJump);
+
+        const phl = {
+          landing: tw.phl.landings.includes(floorName),
+          tie: tw.phl.mastTies.includes(floorName),
+          nextTie: tw.phl.nextMastTie === floorName,
+          mast: idx <= phlMax
+        };
+
+        const phr = {
+          landing: tw.phr.landings.includes(floorName),
+          tie: tw.phr.mastTies.includes(floorName),
+          nextTie: tw.phr.nextMastTie === floorName,
+          mast: idx <= phrMax
+        };
+
+        const curing = {
+          active: tw.curingLine.includes(floorName),
+          riser: idx <= curingMax
+        };
+
+        const fire = {
+          active: tw.fireReel.includes(floorName),
+          riser: idx <= fireMax
+        };
+
+        const boom = {
+          current: idx === bpCurrIdx,
+          next: idx === bpNextIdx,
+          riser: idx <= bpCurrIdx,
+          nextLine: idx > bpCurrIdx && idx <= bpNextIdx
+        };
+
+        const isCasting = tw.castingFloor === floorName;
+        return { tcType, tcMast, tcNextLine, phl, phr, curing, fire, boom, isCasting };
+      }
+
+      // Tower Crane Cell: ONLY Strong Blinking Lights
+      function renderTcCell(status) {
+        if (status.tcType === 'beam1') {
+          return `
+            <div class="h-full w-full flex items-center justify-center bg-blue-500/20 rounded-sm">
+              <span title="Tower Crane: 1st Beam Position" class="w-3.5 h-3.5 rounded-full led-bulb led-blue"></span>
+            </div>
+          `;
+        }
+        if (status.tcType === 'beam2') {
+          return `
+            <div class="h-full w-full flex items-center justify-center bg-orange-500/25 rounded-sm">
+              <span title="Tower Crane: 2nd Beam (Current Floor)" class="w-3.5 h-3.5 rounded-full led-bulb led-orange"></span>
+            </div>
+          `;
+        }
+        if (status.tcType === 'next') {
+          return `
+            <div class="h-full w-full flex items-center justify-center bg-emerald-500/20 rounded-sm">
+              <span title="Tower Crane: Next Jumping Floor" class="w-3.5 h-3.5 rounded-full led-bulb led-green-fast"></span>
+            </div>
+          `;
+        }
+        if (status.tcNextLine) {
+          return `<div class="h-full w-2 mx-auto crane-next-rail opacity-80"></div>`;
+        }
+        if (status.tcMast) {
+          return `<div class="h-full w-2.5 mx-auto crane-mast-rail border-x border-orange-500/35"></div>`;
+        }
+        return `<div class="h-full w-full"></div>`;
+      }
+
+      // Passenger Hoist Cell (PH-L / PH-R)
+      function renderHoistCell(ph) {
+        const lights = [];
+        if (ph.landing) {
+          lights.push(`<span title="Landing Position" class="w-3 h-3 rounded-full led-bulb led-green"></span>`);
+        }
+        if (ph.tie) {
+          lights.push(`<span title="Mast Tie Support Position" class="w-3 h-3 rounded-[3px] led-bulb led-yellow"></span>`);
+        }
+        if (ph.nextTie) {
+          lights.push(`<span title="Next Mast Tie Support Position" class="w-3.5 h-3.5 rounded-full led-bulb led-magenta"></span>`);
+        }
+
+        const bgClass = ph.nextTie
+          ? 'bg-pink-500/20'
+          : ph.tie
+            ? 'bg-yellow-500/15'
+            : ph.landing
+              ? 'bg-emerald-500/15'
+              : '';
+
+        const railClass = ph.mast ? 'hoist-mast-rail' : '';
+        return `<div class="relative flex items-center justify-center gap-1.5 h-full ${railClass} ${bgClass} rounded-sm">${lights.join('')}</div>`;
+      }
+
+      function renderSimpleServiceCell(svc, ledClass, riserClass, bgActive, title) {
+        return `
+          <div class="relative flex items-center justify-center h-full ${svc.riser ? riserClass : ''} ${svc.active ? bgActive : ''} rounded-sm">
+            ${svc.active ? `<span title="${title}" class="w-3 h-3 rounded-full led-bulb ${ledClass}"></span>` : ''}
+          </div>
+        `;
+      }
+
+      function renderBoomCell(boom) {
+        if (boom.next) {
+          return `
+            <div class="h-full w-full flex items-center justify-center bg-sky-400/20 rounded-sm">
+              <span title="Static Boom Placer: Next Jumping Floor" class="w-3.5 h-3.5 rounded-full led-bulb led-ice"></span>
+            </div>
+          `;
+        }
+        if (boom.current) {
+          return `
+            <div class="h-full w-full flex items-center justify-center bg-purple-500/25 rounded-sm">
+              <span title="Static Boom Placer: Current Floor" class="w-3.5 h-3.5 rounded-full led-bulb led-purple"></span>
+            </div>
+          `;
+        }
+        if (boom.nextLine) {
+          return `<div class="h-full w-2 mx-auto boom-next-riser opacity-85"></div>`;
+        }
+        if (boom.riser) {
+          return `<div class="h-full w-full boom-riser"></div>`;
+        }
+        return `<div class="h-full w-full"></div>`;
+      }
+
+      function renderColumnTable(floorSliceDescending, titleLabel) {
+        const rowsHtml = floorSliceDescending.map((floorName) => {
+          const st = getFloorStatus(floorName);
+          const isHighlight = st.tcType || st.phl.landing || st.phl.tie || st.phl.nextTie || st.phr.landing || st.phr.tie || st.phr.nextTie || st.curing.active || st.fire.active || st.boom.current || st.boom.next;
+          const isBaseLevel = floorName === 'Basement' || floorName === 'LG' || floorName === 'GL';
+
+          const rowBg = st.tcType === 'beam2'
+            ? 'bg-orange-500/12'
+            : st.tcType === 'next'
+              ? 'bg-emerald-500/10'
+              : st.tcType === 'beam1'
+                ? 'bg-blue-500/10'
+                : st.boom.current
+                  ? 'bg-purple-500/12'
+                  : isBaseLevel
+                    ? 'bg-slate-900/90'
+                    : 'hover:bg-slate-800/60';
+
+          const labelColor = st.tcType === 'beam2'
+            ? 'text-orange-300 font-extrabold'
+            : st.tcType === 'next'
+              ? 'text-emerald-300 font-extrabold'
+              : st.tcType === 'beam1'
+                ? 'text-blue-300 font-extrabold'
+                : (st.phl.nextTie || st.phr.nextTie)
+                  ? 'text-pink-300 font-extrabold'
+                  : (st.boom.current || st.boom.next)
+                    ? 'text-purple-300 font-extrabold'
+                    : isBaseLevel
+                      ? 'text-amber-200 font-bold'
+                      : isHighlight
+                        ? 'text-white font-bold'
+                        : 'text-slate-400';
+
+          const displayFloor = floorName === 'Basement' ? 'BSMT' : floorName;
+
+          return `
+            <div data-floor="${floorName}" class="floor-row elev-grid px-2 border-b ${st.isCasting ? 'border-t-2 border-t-amber-400 border-b-amber-400/60 bg-amber-500/15' : 'border-slate-800/60'} cursor-pointer transition-colors h-[25px] ${rowBg}">
+              <div class="mono text-[11px] leading-none ${labelColor} truncate">
+                ${displayFloor}
+              </div>
+              <div class="h-full py-[2px]">${renderTcCell(st)}</div>
+              <div class="h-full py-[2px]">${renderHoistCell(st.phl)}</div>
+              <div class="h-full py-[2px]">${renderHoistCell(st.phr)}</div>
+              <div class="h-full py-[2px]">${renderSimpleServiceCell(st.curing, 'led-cyan', 'curing-riser', 'bg-cyan-500/15', 'Urinal Position')}</div>
+              <div class="h-full py-[2px]">${renderSimpleServiceCell(st.fire, 'led-red', 'fire-riser', 'bg-red-500/15', 'Fire Hose Position')}</div>
+              <div class="h-full py-[2px]">${renderBoomCell(st.boom)}</div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-xl border border-slate-800/90 bg-slate-950 overflow-hidden min-w-[360px]">
+            <div class="elev-grid px-2 py-2 bg-slate-900 border-b border-slate-700/80 text-[9.5px] font-extrabold uppercase tracking-wider text-slate-300 sticky top-0 z-10">
+              <div class="text-amber-300 truncate">${titleLabel}</div>
+              <div class="text-center text-orange-300 truncate">T. Crane</div>
+              <div class="text-center text-emerald-300 truncate">PH-L</div>
+              <div class="text-center text-amber-300 truncate">PH-R</div>
+              <div class="text-center text-cyan-300 truncate">Urinal Pos</div>
+              <div class="text-center text-red-300 truncate">Fire Hose</div>
+              <div class="text-center text-purple-300 truncate">Boom Plcr</div>
+            </div>
+            <div>${rowsHtml}</div>
+          </div>
+        `;
+      }
+
+      function renderFloorPills(list, colorClass) {
+        if (!list.length) return '<span class="text-slate-500">None</span>';
+        return list.map(f => `<span class="px-1.5 py-0.5 rounded bg-slate-800 border ${colorClass}">${f === 'Basement' ? 'BSMT' : f}</span>`).join('');
+      }
+
+      function updateInspector(floorName) {
+        const badge = document.getElementById('inspectFloorBadge');
+        const detail = document.getElementById('inspectFloorDetail');
+        if (!floorName) return;
+
+        const st = getFloorStatus(floorName);
+        badge.textContent = 'T-' + state.activeTower + ' • ' + floorName;
+
+        const notes = [];
+        if (st.isCasting) notes.push('<span class="text-amber-300 font-extrabold">Current Casting Floor</span>');
+        if (st.tcType === 'beam1') notes.push('<span class="text-blue-300 font-bold">Tower Crane: 1st Beam Position</span>');
+        if (st.tcType === 'beam2') notes.push('<span class="text-orange-300 font-bold">Tower Crane: 2nd Beam (Current Floor)</span>');
+        if (st.tcType === 'next') notes.push('<span class="text-emerald-300 font-bold">Tower Crane: Next Jumping Floor</span>');
+
+        const phlTags = [];
+        if (st.phl.landing) phlTags.push('Landing');
+        if (st.phl.tie) phlTags.push('Mast Tie');
+        if (st.phl.nextTie) phlTags.push('Next Mast Tie');
+        if (phlTags.length) notes.push(`<span class="text-emerald-300 font-semibold">PH-L:</span> ${phlTags.join(', ')}`);
+
+        const phrTags = [];
+        if (st.phr.landing) phrTags.push('Landing');
+        if (st.phr.tie) phrTags.push('Mast Tie');
+        if (st.phr.nextTie) phrTags.push('Next Mast Tie');
+        if (phrTags.length) notes.push(`<span class="text-amber-300 font-semibold">PH-R:</span> ${phrTags.join(', ')}`);
+
+        if (st.curing.active) notes.push('<span class="text-cyan-300 font-bold">Urinal Position</span>');
+        if (st.fire.active) notes.push('<span class="text-red-300 font-bold">Fire Hose Position</span>');
+
+        if (st.boom.current) notes.push('<span class="text-purple-300 font-bold">Static Boom Placer: Current Floor</span>');
+        if (st.boom.next) notes.push('<span class="text-sky-200 font-bold">Static Boom Placer: Next Jumping Floor</span>');
+
+        if (!notes.length) {
+          detail.innerHTML = `<span class="text-slate-400">No active equipment light on <strong class="text-slate-200">Tower ${state.activeTower} &ndash; ${floorName}</strong>.</span>`;
+        } else {
+          detail.innerHTML = notes.join(' &nbsp;&bull;&nbsp; ');
+        }
+      }
+
+      function detectHostedUrl() {
+        try {
+          const proto = window.location.protocol;
+          const host = window.location.hostname;
+          if ((proto === 'https:' || proto === 'http:') && host && host !== 'localhost' && host !== '127.0.0.1' && !host.includes('srcdoc')) {
+            return window.location.origin + window.location.pathname;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      const hostedUrl = detectHostedUrl();
+      if (hostedUrl && state.qr.baseUrl === DEFAULT_STATE.qr.baseUrl) {
+        state.qr.baseUrl = hostedUrl;
+      }
+
+      let isScanReadOnly = false;
+      function applyUrlParams() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          if (params.get('mode') === 'scan') {
+            isScanReadOnly = true;
+            state.viewMode = 'full';
+          }
+          const tParam = (params.get('tower') || '').toUpperCase();
+          if (TOWER_KEYS.includes(tParam)) {
+            state.activeTower = tParam;
+          }
+          if (window.location.hash && window.location.hash.startsWith('#cfg=')) {
+            const encoded = window.location.hash.slice(5);
+            const json = decodeURIComponent(atob(encoded));
+            const snap = JSON.parse(json);
+            if (snap.towers) {
+              TOWER_KEYS.forEach(k => {
+                if (snap.towers[k]) state.towers[k] = { ...state.towers[k], ...snap.towers[k] };
+              });
+            }
+          }
+        } catch (e) {}
+      }
+
+      function applyReadOnlyUi() {
+        const adminToolbar = document.getElementById('adminToolbar');
+        const viewerFooter = document.getElementById('viewerFooter');
+        const sidebarQrCard = document.getElementById('sidebarQrCard');
+
+        if (isScanReadOnly) {
+          adminToolbar.classList.add('hidden');
+          viewerFooter.classList.remove('hidden');
+          sidebarQrCard.classList.add('hidden');
+        } else {
+          adminToolbar.classList.remove('hidden');
+          viewerFooter.classList.add('hidden');
+          if (state.qr.showSidebarQr) sidebarQrCard.classList.remove('hidden');
+        }
+      }
+
+      function renderTowerTabs() {
+        TOWER_KEYS.forEach(k => {
+          const btn = document.getElementById('btnTower' + k);
+          const badge = document.getElementById('badgeTower' + k);
+          const tw = state.towers[k];
+          if (badge && tw) {
+            badge.textContent = tw.castingFloor === 'Basement' ? 'BSMT' : tw.castingFloor;
+          }
+          if (!btn) return;
+          if (state.activeTower === k) {
+            btn.className = 'tower-tab flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-xl border text-xs font-extrabold transition-all bg-amber-500 text-slate-950 border-amber-300 shadow-md shadow-amber-500/25';
+            if (badge) badge.className = 'mono text-[9.5px] px-1.5 py-0.5 rounded bg-slate-950/20 text-slate-950 font-extrabold';
+          } else {
+            btn.className = 'tower-tab flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-xl border text-xs font-bold transition-all bg-slate-900/90 text-slate-300 border-slate-800 hover:border-slate-600 hover:text-white';
+            if (badge) badge.className = 'mono text-[9.5px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold';
+          }
+        });
+      }
+
+      function render() {
+        const tw = getCurrentTower();
+        const container = document.getElementById('elevationContainer');
+        const mainGrid = document.getElementById('mainGrid');
+        const headerInner = document.getElementById('headerInner');
+        const summaryPanel = document.getElementById('summaryPanel');
+        const elevationPanel = document.getElementById('elevationPanel');
+        const inspectorCard = document.getElementById('inspectorCard');
+        const sidebarQrCard = document.getElementById('sidebarQrCard');
+
+        renderTowerTabs();
+
+        document.body.classList.remove('slow-blink', 'no-blink');
+        if (state.blinkMode === 'slow') document.body.classList.add('slow-blink');
+        if (state.blinkMode === 'off') document.body.classList.add('no-blink');
+
+        const btnBlink = document.getElementById('btnBlinkToggle');
+        btnBlink.textContent = state.blinkMode === 'normal'
+          ? 'Blink: Normal'
+          : state.blinkMode === 'slow'
+            ? 'Blink: Slow'
+            : 'Blink: Static';
+
+        const btnSplit = document.getElementById('btnViewSplit');
+        const btnFull = document.getElementById('btnViewFull');
+        const isPortrait = isScanReadOnly || state.viewMode !== 'split';
+
+        if (!isPortrait) {
+          btnSplit.className = 'px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 font-bold transition-colors';
+          btnFull.className = 'px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition-colors';
+
+          headerInner.className = 'max-w-[1920px] mx-auto flex flex-col gap-2.5';
+          mainGrid.className = 'flex-1 p-3 sm:p-4 max-w-[1920px] w-full mx-auto grid grid-cols-1 xl:grid-cols-12 gap-3.5 items-start';
+          elevationPanel.className = 'xl:col-span-9 xl:order-1 bg-slate-950/90 border border-slate-800/90 rounded-2xl p-3 sm:p-3.5 shadow-2xl';
+          summaryPanel.className = 'xl:col-span-3 xl:order-2 flex flex-col gap-3';
+          inspectorCard.className = 'bg-slate-900/75 border border-slate-800 rounded-2xl p-2.5 flex flex-col gap-1';
+          sidebarQrCard.className = (state.qr.showSidebarQr && !isScanReadOnly ? 'flex' : 'hidden') + ' bg-slate-950/95 border border-indigo-500/35 rounded-2xl p-3 shadow-xl items-center gap-3';
+        } else {
+          btnFull.className = 'px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 font-bold transition-colors';
+          btnSplit.className = 'px-2.5 py-1 rounded-md text-slate-300 hover:text-white transition-colors';
+
+          headerInner.className = 'max-w-3xl mx-auto flex flex-col gap-2.5';
+          mainGrid.className = 'flex-1 p-2.5 sm:p-4 max-w-3xl w-full mx-auto flex flex-col gap-3';
+          summaryPanel.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+          elevationPanel.className = 'bg-slate-950/90 border border-slate-800/90 rounded-2xl p-2.5 sm:p-3.5 shadow-2xl';
+          inspectorCard.className = 'sm:col-span-2 bg-slate-900/75 border border-slate-800 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2';
+          sidebarQrCard.className = (state.qr.showSidebarQr && !isScanReadOnly ? 'flex' : 'hidden') + ' sm:col-span-2 bg-slate-950/95 border border-indigo-500/35 rounded-2xl p-3 shadow-xl items-center gap-3';
+        }
+
+        const adminToolbar = document.getElementById('adminToolbar');
+        const exitBtn = document.getElementById('btnExitTvMode');
+        if (state.tvMode) {
+          adminToolbar.classList.add('hidden');
+          exitBtn.classList.remove('hidden');
+        } else {
+          if (!isScanReadOnly) adminToolbar.classList.remove('hidden');
+          exitBtn.classList.add('hidden');
+        }
+
+        const allDescending = [...FLOORS].reverse();
+
+        if (!isPortrait) {
+          const upperHalf = allDescending.slice(0, 35);
+          const lowerHalf = allDescending.slice(35);
+          container.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              ${renderColumnTable(lowerHalf, 'T-' + state.activeTower + ' B–L32')}
+              ${renderColumnTable(upperHalf, 'T-' + state.activeTower + ' L33–L67')}
+            </div>
+          `;
+        } else {
+          container.innerHTML = renderColumnTable(allDescending, 'T-' + state.activeTower);
+        }
+
+        container.querySelectorAll('.floor-row').forEach(row => {
+          row.addEventListener('mouseenter', () => updateInspector(row.dataset.floor));
+          row.addEventListener('click', () => updateInspector(row.dataset.floor));
+        });
+
+        // Update KPI Summary — Tower Crane
+        document.getElementById('kpiTcBeam1').textContent = tw.towerCrane.beam1;
+        document.getElementById('kpiTcBeam2').textContent = tw.towerCrane.beam2;
+        document.getElementById('kpiTcNext').textContent = tw.towerCrane.nextJump;
+        document.getElementById('tcHeightBadge').textContent = 'T-' + state.activeTower + ' • ' + tw.towerCrane.beam2;
+
+        // Update KPI Summary — Static Boom Placer
+        document.getElementById('kpiBpCurrent').textContent = tw.boomPlacer.current;
+        document.getElementById('kpiBpNext').textContent = tw.boomPlacer.nextJump;
+        document.getElementById('bpStatusBadge').textContent = 'CURR: ' + tw.boomPlacer.current;
+
+        // Update KPI Summary — PH-L & PH-R
+        document.getElementById('kpiPhlLanding').innerHTML = renderFloorPills(tw.phl.landings, 'border-emerald-500/40 text-emerald-300');
+        document.getElementById('kpiPhlTie').innerHTML = renderFloorPills(tw.phl.mastTies, 'border-yellow-500/45 text-yellow-300');
+        document.getElementById('kpiPhlNextTie').textContent = tw.phl.nextMastTie;
+
+        document.getElementById('kpiPhrLanding').innerHTML = renderFloorPills(tw.phr.landings, 'border-emerald-500/40 text-emerald-300');
+        document.getElementById('kpiPhrTie').innerHTML = renderFloorPills(tw.phr.mastTies, 'border-yellow-500/45 text-yellow-300');
+        document.getElementById('kpiPhrNextTie').textContent = tw.phr.nextMastTie;
+
+        // Update KPI Summary — Curing & Fire
+        document.getElementById('kpiCuringCount').textContent = tw.curingLine.length + ' Floors';
+        document.getElementById('kpiCuringFloors').innerHTML = renderFloorPills(tw.curingLine, 'border-cyan-500/40 text-cyan-300');
+
+        document.getElementById('kpiFireCount').textContent = tw.fireReel.length + ' Floors';
+        document.getElementById('kpiFireFloors').innerHTML = renderFloorPills(tw.fireReel, 'border-red-500/40 text-red-300');
+
+        // Keep inspector synced to active tower
+        updateInspector(tw.towerCrane.beam2);
+      }
+
+      function populateSelects() {
+        const selectIds = [
+          'inputTcBeam1', 'inputTcBeam2', 'inputTcNext',
+          'inputPhlNextTie', 'inputPhrNextTie',
+          'inputCastingFloor', 'inputBpCurrent', 'inputBpNext'
+        ];
+        const optionsHtml = FLOORS.map(f => `<option value="${f}">${f}</option>`).join('');
+        selectIds.forEach(id => {
+          document.getElementById(id).innerHTML = optionsHtml;
+        });
+      }
+
+      function syncFormWithState() {
+        const tw = getCurrentTower();
+        document.getElementById('drawerTowerTitle').textContent = 'Update Equipment — Tower ' + state.activeTower;
+
+        document.getElementById('inputCastingFloor').value = tw.castingFloor || 'L1';
+        document.getElementById('inputTcBeam1').value = tw.towerCrane.beam1;
+        document.getElementById('inputTcBeam2').value = tw.towerCrane.beam2;
+        document.getElementById('inputTcNext').value = tw.towerCrane.nextJump;
+
+        document.getElementById('inputPhlLanding').value = tw.phl.landings.join(', ');
+        document.getElementById('inputPhlTie').value = tw.phl.mastTies.join(', ');
+        document.getElementById('inputPhlNextTie').value = tw.phl.nextMastTie;
+
+        document.getElementById('inputPhrLanding').value = tw.phr.landings.join(', ');
+        document.getElementById('inputPhrTie').value = tw.phr.mastTies.join(', ');
+        document.getElementById('inputPhrNextTie').value = tw.phr.nextMastTie;
+
+        document.getElementById('inputCuringFloors').value = tw.curingLine.join(', ');
+        document.getElementById('inputFireFloors').value = tw.fireReel.join(', ');
+
+        document.getElementById('inputBpCurrent').value = tw.boomPlacer.current;
+        document.getElementById('inputBpNext').value = tw.boomPlacer.nextJump;
+
+        document.getElementById('formFeedback').classList.add('hidden');
+      }
+
+      function openDrawer() {
+        syncFormWithState();
+        document.getElementById('drawerBackdrop').classList.remove('hidden');
+        document.getElementById('configDrawer').classList.remove('translate-x-full');
+      }
+
+      function closeDrawer() {
+        document.getElementById('drawerBackdrop').classList.add('hidden');
+        document.getElementById('configDrawer').classList.add('translate-x-full');
+      }
+
+      function applyForm() {
+        const tw = getCurrentTower();
+        const phlL = parseFloorList(document.getElementById('inputPhlLanding').value);
+        const phlT = parseFloorList(document.getElementById('inputPhlTie').value);
+        const phrL = parseFloorList(document.getElementById('inputPhrLanding').value);
+        const phrT = parseFloorList(document.getElementById('inputPhrTie').value);
+        const curing = parseFloorList(document.getElementById('inputCuringFloors').value);
+        const fire = parseFloorList(document.getElementById('inputFireFloors').value);
+
+        const allInvalid = [
+          ...phlL.invalid, ...phlT.invalid,
+          ...phrL.invalid, ...phrT.invalid,
+          ...curing.invalid, ...fire.invalid
+        ];
+        const fb = document.getElementById('formFeedback');
+
+        if (allInvalid.length > 0) {
+          fb.className = 'rounded-lg px-3 py-2 text-xs font-semibold bg-rose-500/15 border border-rose-500/40 text-rose-300';
+          fb.textContent = 'Invalid floor name(s): ' + allInvalid.join(', ') + '. Use Basement, LG, GL, or L1–L67.';
+          fb.classList.remove('hidden');
+          return;
+        }
+
+        tw.castingFloor = document.getElementById('inputCastingFloor').value;
+        tw.towerCrane.beam1 = document.getElementById('inputTcBeam1').value;
+        tw.towerCrane.beam2 = document.getElementById('inputTcBeam2').value;
+        tw.towerCrane.nextJump = document.getElementById('inputTcNext').value;
+
+        tw.phl.landings = phlL.result;
+        tw.phl.mastTies = phlT.result;
+        tw.phl.nextMastTie = document.getElementById('inputPhlNextTie').value;
+
+        tw.phr.landings = phrL.result;
+        tw.phr.mastTies = phrT.result;
+        tw.phr.nextMastTie = document.getElementById('inputPhrNextTie').value;
+
+        tw.curingLine = curing.result;
+        tw.fireReel = fire.result;
+
+        tw.boomPlacer.current = document.getElementById('inputBpCurrent').value;
+        tw.boomPlacer.nextJump = document.getElementById('inputBpNext').value;
+
+        saveState();
+        render();
+        refreshQrDisplays();
+        closeDrawer();
+      }
+
+      function buildQrUrl() {
+        let base = (state.qr.baseUrl || '').trim();
+        if (!base) base = DEFAULT_STATE.qr.baseUrl;
+        if (!/^https?:\/\//i.test(base)) base = 'https://' + base;
+        base = base.split('#')[0].split('?')[0];
+
+        const qParams = [];
+        if (state.qr.readOnlyLink) qParams.push('mode=scan');
+        if (state.qr.pinTower) qParams.push('tower=' + state.activeTower);
+        let url = base + (qParams.length ? '?' + qParams.join('&') : '');
+
+        if (state.qr.includeState) {
+          try {
+            const encoded = btoa(encodeURIComponent(JSON.stringify({ towers: state.towers })));
+            url += '#cfg=' + encoded;
+          } catch (e) {}
+        }
+        return url;
+      }
+
+      function renderQrInto(elId, url, size) {
+        const box = document.getElementById(elId);
+        if (!box) return;
+        box.innerHTML = '';
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(box, {
+            text: url,
+            width: size,
+            height: size,
+            colorDark: '#0f172a',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.L
+          });
+        } else {
+          box.innerHTML = '<div class="text-[10px] text-slate-700 font-bold text-center p-2">QR Preview</div>';
+        }
+      }
+
+      function refreshQrDisplays() {
+        const url = buildQrUrl();
+        const pinLabel = document.getElementById('qrPinTowerLabel');
+        if (pinLabel) pinLabel.textContent = 'Tower ' + state.activeTower;
+
+        const sidebarCard = document.getElementById('sidebarQrCard');
+        if (state.qr.showSidebarQr && !isScanReadOnly) {
+          sidebarCard.classList.remove('hidden');
+          renderQrInto('sidebarQrBox', url, 58);
+        } else {
+          sidebarCard.classList.add('hidden');
+        }
+
+        const modal = document.getElementById('qrModalBackdrop');
+        if (!modal.classList.contains('hidden')) {
+          renderQrInto('modalQrBox', url, 196);
+          document.getElementById('qrTargetUrlPreview').textContent = url;
+        }
+      }
+
+      function showQrToast(msg) {
+        const toast = document.getElementById('qrToast');
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2600);
+      }
+
+      function openQrModal() {
+        document.getElementById('inputQrBaseUrl').value = state.qr.baseUrl;
+        document.getElementById('chkQrReadOnly').checked = !!state.qr.readOnlyLink;
+        document.getElementById('chkQrPinTower').checked = !!state.qr.pinTower;
+        document.getElementById('chkQrIncludeState').checked = !!state.qr.includeState;
+        document.getElementById('chkShowSidebarQr').checked = !!state.qr.showSidebarQr;
+        document.getElementById('qrModalBackdrop').classList.remove('hidden');
+        refreshQrDisplays();
+      }
+
+      function closeQrModal() {
+        document.getElementById('qrModalBackdrop').classList.add('hidden');
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showQrToast('Direct display link copied!');
+        } catch (e) {
+          showQrToast('Copy failed — select URL above manually.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function copyQrLink() {
+        const url = buildQrUrl();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => {
+            showQrToast('Direct display link copied to clipboard!');
+          }).catch(() => fallbackCopy(url));
+        } else {
+          fallbackCopy(url);
+        }
+      }
+
+      function downloadQrPoster() {
+        const modalBox = document.getElementById('modalQrBox');
+        const qrCanvas = modalBox.querySelector('canvas');
+        const qrImg = modalBox.querySelector('img');
+
+        const poster = document.createElement('canvas');
+        poster.width = 900;
+        poster.height = 1200;
+        const ctx = poster.getContext('2d');
+
+        ctx.fillStyle = '#060b16';
+        ctx.fillRect(0, 0, poster.width, poster.height);
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(0, 0, poster.width, 22);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 42px Inter, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('OBEROI POKHRAN PHASE 1, THANE', 450, 118);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 24px Inter, Arial, sans-serif';
+        const subTitle = state.qr.pinTower
+          ? 'TOWER ' + state.activeTower + ' — LIVE P&M MONITORING DISPLAY'
+          : 'TOWERS A, B, C & D — LIVE P&M MONITORING DISPLAY';
+        ctx.fillText(subTitle, 450, 165);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(175, 220, 550, 550, 28);
+        ctx.fill();
+
+        if (qrCanvas) {
+          ctx.drawImage(qrCanvas, 215, 260, 470, 470);
+        } else if (qrImg && qrImg.complete) {
+          ctx.drawImage(qrImg, 215, 260, 470, 470);
+        }
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '800 34px Inter, Arial, sans-serif';
+        ctx.fillText('SCAN QR CODE TO VIEW LIVE STATUS', 450, 855);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '500 22px Inter, Arial, sans-serif';
+        ctx.fillText('Tower Crane  •  Passenger Hoists (PH-L & PH-R)', 450, 912);
+        ctx.fillText('Urinal Position  •  Fire Hose Position  •  Static Boom Placer', 450, 950);
+
+        const cleanUrl = (state.qr.baseUrl || DEFAULT_STATE.qr.baseUrl).trim();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.roundRect(110, 1020, 680, 74, 16);
+        ctx.fill();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#93c5fd';
+        ctx.font = '700 20px monospace';
+        ctx.fillText(cleanUrl.slice(0, 52), 450, 1065);
+
+        const a = document.createElement('a');
+        a.download = state.qr.pinTower
+          ? 'Oberoi_Pokhran_Tower_' + state.activeTower + '_QR_Poster.png'
+          : 'Oberoi_Pokhran_All_Towers_QR_Poster.png';
+        a.href = poster.toDataURL('image/png');
+        a.click();
+        showQrToast('Printable QR Poster PNG downloaded!');
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('en-IN', { hour12: false });
+        const dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        const tEl = document.getElementById('liveTime');
+        const dEl = document.getElementById('liveDate');
+        if (tEl) tEl.textContent = timeStr;
+        if (dEl) dEl.textContent = dateStr;
+      }
+
+      // Wire Tower Switcher Buttons (A, B, C, D)
+      TOWER_KEYS.forEach(k => {
+        document.getElementById('btnTower' + k).addEventListener('click', () => {
+          state.activeTower = k;
+          saveState();
+          render();
+          refreshQrDisplays();
+        });
+      });
+
+      // Wire Top Controls
+      document.getElementById('btnViewSplit').addEventListener('click', () => {
+        state.viewMode = 'split';
+        saveState();
+        render();
+      });
+
+      document.getElementById('btnViewFull').addEventListener('click', () => {
+        state.viewMode = 'full';
+        saveState();
+        render();
+      });
+
+      document.getElementById('btnBlinkToggle').addEventListener('click', () => {
+        state.blinkMode = state.blinkMode === 'normal' ? 'slow' : state.blinkMode === 'slow' ? 'off' : 'normal';
+        saveState();
+        render();
+      });
+
+      document.getElementById('btnTvMode').addEventListener('click', () => {
+        state.tvMode = true;
+        saveState();
+        render();
+      });
+
+      document.getElementById('btnExitTvMode').addEventListener('click', () => {
+        state.tvMode = false;
+        saveState();
+        render();
+      });
+
+      document.getElementById('btnViewerPreview').addEventListener('click', () => {
+        isScanReadOnly = true;
+        state.viewMode = 'full';
+        applyReadOnlyUi();
+        render();
+      });
+
+      document.getElementById('btnUnlockEdit').addEventListener('click', () => {
+        isScanReadOnly = false;
+        applyReadOnlyUi();
+        render();
+        refreshQrDisplays();
+      });
+
+      document.getElementById('btnOpenDrawer').addEventListener('click', openDrawer);
+      document.getElementById('btnCloseDrawer').addEventListener('click', closeDrawer);
+      document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+      document.getElementById('btnSaveConfig').addEventListener('click', applyForm);
+
+      document.getElementById('btnResetDefaults').addEventListener('click', () => {
+        state.towers[state.activeTower] = clone(DEFAULT_TOWERS[state.activeTower]);
+        saveState();
+        syncFormWithState();
+        render();
+        refreshQrDisplays();
+      });
+
+      document.getElementById('btnOpenQr').addEventListener('click', openQrModal);
+      document.getElementById('btnSidebarQrPoster').addEventListener('click', openQrModal);
+      document.getElementById('btnCloseQr').addEventListener('click', closeQrModal);
+      document.getElementById('qrModalBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'qrModalBackdrop') closeQrModal();
+      });
+
+      document.getElementById('inputQrBaseUrl').addEventListener('input', (e) => {
+        state.qr.baseUrl = e.target.value;
+        saveState();
+        refreshQrDisplays();
+      });
+      document.getElementById('chkQrReadOnly').addEventListener('change', (e) => {
+        state.qr.readOnlyLink = e.target.checked;
+        saveState();
+        refreshQrDisplays();
+      });
+      document.getElementById('chkQrPinTower').addEventListener('change', (e) => {
+        state.qr.pinTower = e.target.checked;
+        saveState();
+        refreshQrDisplays();
+      });
+      document.getElementById('chkQrIncludeState').addEventListener('change', (e) => {
+        state.qr.includeState = e.target.checked;
+        saveState();
+        refreshQrDisplays();
+      });
+      document.getElementById('chkShowSidebarQr').addEventListener('change', (e) => {
+        state.qr.showSidebarQr = e.target.checked;
+        saveState();
+        refreshQrDisplays();
+      });
+
+      document.getElementById('btnCopyQrLink').addEventListener('click', copyQrLink);
+      document.getElementById('btnDownloadQrPoster').addEventListener('click', downloadQrPoster);
+
+            // Init
+      applyUrlParams();
+      populateSelects();
+      updateClock();
+      setInterval(updateClock, 1000);
+      render();
+      applyReadOnlyUi();
+      refreshQrDisplays();
+    })();
+  </script>
+</body>
+</html>
